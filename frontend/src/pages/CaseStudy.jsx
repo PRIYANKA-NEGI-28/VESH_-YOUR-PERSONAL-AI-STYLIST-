@@ -7,6 +7,9 @@ import {
   Image as ImageIcon,
   Sun,
   ArrowRight,
+  TrendingUp,
+  GitBranch,
+  Database,
 } from 'lucide-react';
 
 export default function CaseStudy() {
@@ -18,33 +21,94 @@ export default function CaseStudy() {
           Product &amp; Engineering Case Study
         </p>
         <h1 className="font-editorial text-4xl sm:text-5xl text-burgundy leading-tight">
-          Designing VESH: Sustainable AI styling with Indian cultural context
+          VESH: Designing an AI Personal Stylist for Sustainable &amp; Indian Cultural Styling
         </h1>
         <p className="text-base text-muted leading-relaxed">
-          A full-stack MVP that turns personal clothing photos into a structured digital wardrobe
-          and generates occasion-, weather-, mood-, and festival-aware outfits without requiring
-          user accounts or exposing AI credentials.
+          An original, independently built full-stack personal fashion assistant powered by React,
+          FastAPI, PostgreSQL/SQLite, and Google Gemini Flash—helping people organize and wear more
+          of the clothes they already own.
         </p>
       </header>
 
-      {/* Problem & Solution */}
-      <section className="grid gap-4 sm:grid-cols-2">
-        <div className="card p-6 space-y-2">
-          <h2 className="font-editorial text-2xl text-burgundy">The Problem</h2>
-          <p className="text-sm text-muted leading-relaxed">
-            Most people wear a small fraction of their closet—especially when styling for
-            occasion-specific weather or Indian festivals where colour symbolism, breathability,
-            and regional silhouettes matter. Generic fashion apps push new purchases instead of
-            helping users remix what they already own.
-          </p>
+      {/* Problem & Product Vision */}
+      <section className="card border-rose bg-surface p-6 sm:p-8 space-y-5">
+        <div className="flex items-center gap-2">
+          <TrendingUp className="h-5 w-5 text-wine" />
+          <h2 className="font-editorial text-3xl text-burgundy">
+            Problem &amp; Product Vision
+          </h2>
         </div>
-        <div className="card p-6 space-y-2">
-          <h2 className="font-editorial text-2xl text-burgundy">The Approach</h2>
-          <p className="text-sm text-muted leading-relaxed">
-            VESH combines multimodal vision tagging (Gemini Flash) with strict backend JSON
-            validation and a dedicated Culture Mode for Indian festivals. Every outfit suggestion
-            references only verified garment IDs from the user&apos;s own browser-stored closet.
-          </p>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="rounded-xl border border-rose/70 bg-ivory p-4 space-y-2">
+            <span className="tag-pill text-[11px]">The Problem</span>
+            <h3 className="font-editorial text-2xl text-burgundy">Decision Fatigue &amp; Unused Closets</h3>
+            <p className="text-xs text-muted leading-relaxed">
+              Most people regularly wear only a small fraction of their wardrobe while facing daily
+              decision fatigue across changing weather, mixed contexts (college, office, parties),
+              and travel packing. Indian festivals add another layer of nuance—colour symbolism,
+              regional weaves, and breathable comfort for long celebrations.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-rose/70 bg-ivory p-4 space-y-2">
+            <span className="ai-pill text-[11px]">The VESH Approach</span>
+            <h3 className="font-editorial text-2xl text-burgundy">
+              Wear More of What You Own
+            </h3>
+            <p className="text-xs text-muted leading-relaxed">
+              Instead of pushing impulse purchases, VESH combines multimodal Gemini Vision tagging
+              with a dedicated <strong>Indian Festival Culture Mode</strong>, a{' '}
+              <strong>hybrid zero-API-cost local intelligence engine</strong> for routine
+              automations, 1-step Personal Style Setup, and an open swappable AI provider layer.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Open-Source Ecosystem */}
+      <section className="card p-6 sm:p-8 space-y-4">
+        <div className="flex items-center gap-2">
+          <GitBranch className="h-5 w-5 text-sage-dark" />
+          <h2 className="font-editorial text-3xl text-burgundy">Open-Source Ecosystem Studied</h2>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3 text-xs">
+          <a
+            href="https://github.com/omarkawach/sardrobe"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-xl border border-border bg-ivory p-4 space-y-1 hover:border-wine transition-colors"
+          >
+            <p className="font-bold text-burgundy">Sardrobe · MIT License</p>
+            <p className="text-muted leading-relaxed">
+              AI digital wardrobe using client-side image processing and packing lists. Inspired
+              VESH&apos;s browser-side ≤1024px image resizing.
+            </p>
+          </a>
+          <a
+            href="https://github.com/Anyesh/wardrowbe"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-xl border border-border bg-ivory p-4 space-y-1 hover:border-wine transition-colors"
+          >
+            <p className="font-bold text-burgundy">Wardrowbe · MIT License</p>
+            <p className="text-muted leading-relaxed">
+              Self-hosted wardrobe manager with AI tagging &amp; weather/history recommendations.
+              Inspired VESH&apos;s provider abstraction.
+            </p>
+          </a>
+          <a
+            href="https://github.com/Lazztech/Libre-Closet"
+            target="_blank"
+            rel="noreferrer"
+            className="rounded-xl border border-border bg-ivory p-4 space-y-1 hover:border-wine transition-colors"
+          >
+            <p className="font-bold text-burgundy">Libre-Closet · AGPL-3.0</p>
+            <p className="text-muted leading-relaxed">
+              Self-hosted wardrobe organizer &amp; outfit planner. Informed VESH&apos;s 7-category
+              closet taxonomy.
+            </p>
+          </a>
         </div>
       </section>
 
@@ -55,41 +119,51 @@ export default function CaseStudy() {
           <h2 className="font-editorial text-3xl text-burgundy">System Architecture</h2>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3 text-sm">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-sm">
           <div className="rounded-xl border border-rose/70 bg-ivory p-4 space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-wine">
-              1. Browser (React + Vite)
+              1. React + Vite
             </p>
-            <p className="font-semibold text-ink">Client-side resize &amp; storage</p>
+            <p className="font-semibold text-ink">Client &amp; Local Engine</p>
             <p className="text-xs text-muted leading-relaxed">
-              Resizes uploaded photos to ≤1024px JPEG via HTML5 Canvas before upload; stores
-              wardrobe thumbnails and saved looks in <code className="text-ink">localStorage</code>{' '}
-              with zero login friction.
+              ≤1024px image resizing, guest <code className="text-ink">localStorage</code>, Open-Meteo
+              weather sync, and zero-cost local matching/rotation/insights.
             </p>
           </div>
 
           <div className="rounded-xl border border-rose/70 bg-ivory p-4 space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-wine">
-              2. FastAPI Backend
+              2. FastAPI API
             </p>
-            <p className="font-semibold text-ink">Validation &amp; Guardrails</p>
+            <p className="font-semibold text-ink">Auth &amp; Guardrails</p>
             <p className="text-xs text-muted leading-relaxed">
-              Enforces MIME &amp; Pillow image checks, per-IP sliding-window rate limiting, and
-              strict Pydantic schemas across <code className="text-ink">/api/tag-item</code>,{' '}
-              <code className="text-ink">/api/outfits</code>, and{' '}
-              <code className="text-ink">/api/festivals</code>.
+              Salted <code className="text-ink">scrypt</code> auth, bearer sessions, Pillow image
+              checks, sliding-window rate limits, and strict Pydantic v2 schemas.
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-rose/70 bg-ivory p-4 space-y-1.5">
+            <p className="text-xs font-bold uppercase tracking-wider text-wine">
+              3. PostgreSQL / SQLite
+            </p>
+            <p className="font-semibold text-ink">SQLAlchemy ORM</p>
+            <p className="text-xs text-muted leading-relaxed">
+              Relational schema (<code className="text-ink">users</code>,{' '}
+              <code className="text-ink">wardrobe_items</code>,{' '}
+              <code className="text-ink">user_states</code>) ready for Supabase/Neon/Render
+              PostgreSQL via <code className="text-ink">DATABASE_URL</code>.
             </p>
           </div>
 
           <div className="rounded-xl border border-sage/60 bg-sage-soft p-4 space-y-1.5">
             <p className="text-xs font-bold uppercase tracking-wider text-sage-dark">
-              3. AI Provider Wrapper
+              4. Gemini Flash
             </p>
-            <p className="font-semibold text-ink">Swappable Gemini Flash</p>
+            <p className="font-semibold text-ink">Swappable Wrapper</p>
             <p className="text-xs text-muted leading-relaxed">
-              All AI calls live exclusively in <code className="text-ink">app/ai_provider.py</code>{' '}
-              behind an abstract <code className="text-ink">AIProvider</code> class, keeping{' '}
-              <code className="text-ink">GEMINI_API_KEY</code> strictly server-side.
+              All AI calls live in <code className="text-ink">app/ai_provider.py</code> behind an
+              abstract <code className="text-ink">AIProvider</code> interface with backend-only{' '}
+              <code className="text-ink">GEMINI_API_KEY</code>.
             </p>
           </div>
         </div>
@@ -101,13 +175,24 @@ export default function CaseStudy() {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="card p-5 flex gap-3.5">
+            <Database className="h-5 w-5 shrink-0 text-wine mt-0.5" />
+            <div className="space-y-1">
+              <h3 className="text-sm font-semibold text-ink">Hybrid Guest + PostgreSQL Sync</h3>
+              <p className="text-xs text-muted leading-relaxed">
+                Users can try VESH immediately as a guest, and once they sign up their wardrobe,
+                saved looks, feedback, calendar, and travel plan automatically migrate and sync to
+                PostgreSQL (or SQLite locally).
+              </p>
+            </div>
+          </div>
+
+          <div className="card p-5 flex gap-3.5">
             <Shield className="h-5 w-5 shrink-0 text-wine mt-0.5" />
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-ink">Backend-Only Secrets &amp; Rate Limits</h3>
               <p className="text-xs text-muted leading-relaxed">
-                <code className="text-ink">GEMINI_API_KEY</code> is loaded only in FastAPI via
-                environment variables and never bundled into the Vite frontend. A sliding-window
-                rate limiter protects AI endpoints from accidental spikes.
+                <code className="text-ink">GEMINI_API_KEY</code> is never bundled into Vite. All AI
+                routes are protected by an in-memory per-IP sliding-window rate limiter.
               </p>
             </div>
           </div>
@@ -115,11 +200,11 @@ export default function CaseStudy() {
           <div className="card p-5 flex gap-3.5">
             <CheckCircle2 className="h-5 w-5 shrink-0 text-sage-dark mt-0.5" />
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold text-ink">Strict JSON &amp; Wardrobe ID Validation</h3>
+              <h3 className="text-sm font-semibold text-ink">Anti-Hallucination JSON Validation</h3>
               <p className="text-xs text-muted leading-relaxed">
-                Every AI response uses structured JSON output, is parsed through Pydantic models,
-                and has its <code className="text-ink">item_ids</code> cross-checked against the
-                user&apos;s submitted wardrobe so hallucinated items never reach the UI.
+                Every Gemini response uses structured JSON schemas and cross-checks returned{' '}
+                <code className="text-ink">item_ids</code> against the user&apos;s real wardrobe so
+                invented items never reach the UI.
               </p>
             </div>
           </div>
@@ -129,9 +214,8 @@ export default function CaseStudy() {
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-ink">1024px Client-Side Image Resizing</h3>
               <p className="text-xs text-muted leading-relaxed">
-                Phone camera photos (4–10 MB) are downscaled to ~1024px before upload, cutting
-                bandwidth by ~90% and speeding up vision inference, while compact 480px thumbnails
-                keep <code className="text-ink">localStorage</code> fast and light.
+                Downscales phone camera photos (4–10 MB) to ≤1024px JPEG before upload, cutting
+                bandwidth by ~90% and speeding up vision inference.
               </p>
             </div>
           </div>
@@ -141,24 +225,20 @@ export default function CaseStudy() {
             <div className="space-y-1">
               <h3 className="text-sm font-semibold text-ink">Culture Mode for Indian Festivals</h3>
               <p className="text-xs text-muted leading-relaxed">
-                A curated festival dataset supplies traditional palettes, typical silhouettes, and
-                seasonal context to the model, ensuring each Culture Mode outfit includes a
-                respectful, practical cultural note.
+                Supplies traditional palettes, typical silhouettes, and seasonal context across 8+
+                Indian festivals so every outfit includes a respectful, practical cultural note.
               </p>
             </div>
           </div>
 
-          <div className="card p-5 flex gap-3.5 sm:col-span-2">
+          <div className="card p-5 flex gap-3.5">
             <Cpu className="h-5 w-5 shrink-0 text-sage-dark mt-0.5" />
             <div className="space-y-1">
-              <h3 className="text-sm font-semibold text-ink">Provider-Swappable Abstraction &amp; Demo Mode</h3>
+              <h3 className="text-sm font-semibold text-ink">12 Hybrid Automations</h3>
               <p className="text-xs text-muted leading-relaxed">
-                Switching from Gemini Flash to another multimodal provider requires implementing
-                two methods (<code className="text-ink">tag_item</code> and{' '}
-                <code className="text-ink">generate_outfits</code>) in{' '}
-                <code className="text-ink">backend/app/ai_provider.py</code>. Meanwhile, Demo Mode
-                ships 8 pre-tagged garments with crisp offline illustrations so anyone can test the
-                entire experience in seconds.
+                Combines Gemini Flash with deterministic local intelligence (duplicate detection,
+                smart matching, rotation cooldown, 7-day calendar, insights, and notifications) to
+                minimize API costs.
               </p>
             </div>
           </div>
@@ -168,9 +248,9 @@ export default function CaseStudy() {
       {/* CTA */}
       <section className="rounded-2xl border border-burgundy p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-burgundy text-ivory">
         <div>
-          <h2 className="font-editorial text-3xl text-ivory">Try the live experience</h2>
+          <h2 className="font-editorial text-3xl text-ivory">Explore VESH Live</h2>
           <p className="text-xs text-rose mt-1">
-            Load the Demo Wardrobe or upload your own clothes to see the pipeline in action.
+            Load the Demo Wardrobe, run Smart Match, or generate Culture Mode festival outfits.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -182,10 +262,10 @@ export default function CaseStudy() {
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            to="/culture"
+            to="/planner"
             className="inline-flex items-center gap-2 rounded-xl bg-ivory/10 border border-rose/40 px-4 py-2.5 text-sm font-semibold text-ivory hover:bg-ivory/20 transition-colors"
           >
-            <span>Explore Culture Mode</span>
+            <span>Open Smart Planner</span>
           </Link>
         </div>
       </section>

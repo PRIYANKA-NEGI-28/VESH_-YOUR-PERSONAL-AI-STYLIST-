@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Sparkles, Check, User, ArrowRight, LogOut } from 'lucide-react';
+import { apiRegister, apiLogin, apiUpdateProfile } from '../api/client';
 
 export const FASHION_CATEGORIES = [
   {
@@ -40,6 +41,7 @@ export default function AuthOnboardingModal({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [pendingUser, setPendingUser] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(
     currentUser?.fashionCategory || 'All'
@@ -92,43 +94,104 @@ export default function AuthOnboardingModal({
     setStep('style-setup');
   };
 
-  const handleLoginSubmit = (e) => {
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setSubmitting(true);
     const cleanEmail = email.trim().toLowerCase();
+
+    try {
+      const serverUser = await apiLogin({ email: cleanEmail, password });
+      const normalized = {
+        id: serverUser.id,
+        name: serverUser.name,
+        email: serverUser.email,
+        fashionCategory: serverUser.fashion_category,
+        token: serverUser.token,
+      };
+      onLoginAccount(normalized);
+      onClose();
+      return;
+    } catch (err) {
+      if (err.status !== 0) {
+        setError(err.message);
+        setSubmitting(false);
+        return;
+      }
+    } finally {
+      setSubmitting(false);
+    }
+
+    // Offline fallback if backend is not reachable
     const match = (accounts || []).find(
       (acc) => acc.email === cleanEmail && acc.password === password
     );
-
     if (!match) {
       setError('Invalid email or password. If you are new here, switch to Sign Up.');
       return;
     }
-
     if (!match.fashionCategory) {
       setPendingUser(match);
       setSelectedCategory("Women's");
       setStep('style-setup');
       return;
     }
-
     onLoginAccount(match);
     onClose();
   };
 
-  const handleCompleteStyleSetup = () => {
-    if (step === 'style-edit' && currentUser) {
-      onUpdateFashionCategory(selectedCategory);
-      onClose();
-      return;
-    }
+  const handleCompleteStyleSetup = async () => {
+    setError('');
+    setSubmitting(true);
+    try {
+      if (step === 'style-edit' && currentUser) {
+        if (currentUser.token) {
+          try {
+            await apiUpdateProfile(currentUser.token, selectedCategory);
+          } catch (err) {
+            if (err.status !== 0) {
+              setError(err.message);
+              return;
+            }
+          }
+        }
+        onUpdateFashionCategory(selectedCategory);
+        onClose();
+        return;
+      }
 
-    if (pendingUser) {
-      onRegisterAccount({
-        ...pendingUser,
-        fashionCategory: selectedCategory,
-      });
-      onClose();
+      if (pendingUser) {
+        try {
+          const serverUser = await apiRegister({
+            name: pendingUser.name,
+            email: pendingUser.email,
+            password: pendingUser.password,
+            fashionCategory: selectedCategory,
+          });
+          onRegisterAccount({
+            id: serverUser.id,
+            name: serverUser.name,
+            email: serverUser.email,
+            fashionCategory: serverUser.fashion_category,
+            token: serverUser.token,
+          });
+          onClose();
+          return;
+        } catch (err) {
+          if (err.status !== 0) {
+            setError(err.message);
+            return;
+          }
+        }
+        // Offline fallback
+        onRegisterAccount({
+          ...pendingUser,
+          fashionCategory: selectedCategory,
+        });
+        onClose();
+      }
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -287,7 +350,7 @@ export default function AuthOnboardingModal({
               </form>
 
               <div className="flex items-center justify-between pt-2 border-t border-border text-xs text-muted">
-                <span>Stored privately in your browser (MVP)</span>
+                <span>Synced securely to VESH database (with guest mode)</span>
                 <button
                   type="button"
                   onClick={onClose}
@@ -300,6 +363,14 @@ export default function AuthOnboardingModal({
           ) : (
             /* Personal Style Setup Onboarding Screen */
             <div className="space-y-5">
+              {error && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-wine/35 bg-wine-soft px-3.5 py-2.5 text-xs font-medium text-burgundy"
+                >
+                  {error}
+                </div>
+              )}
               <div className="space-y-1.5">
                 <p className="ai-pill text-[11px]">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -374,12 +445,17 @@ export default function AuthOnboardingModal({
 
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={handleCompleteStyleSetup}
                   className="btn-primary px-6 py-2.5"
                 >
                   <Sparkles className="h-4 w-4" />
                   <span>
-                    {step === 'style-edit' ? 'Save Preference' : 'Finish & Start Styling'}
+                    {submitting
+                      ? 'Saving…'
+                      : step === 'style-edit'
+                      ? 'Save Preference'
+                      : 'Finish & Start Styling'}
                   </span>
                 </button>
               </div>

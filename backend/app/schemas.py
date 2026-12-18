@@ -210,8 +210,57 @@ class TravelPlanResponse(AITravelPlanPayload):
     provider: str
 
 
+class AuthRegisterRequest(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    email: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=4, max_length=128)
+    fashion_category: str = Field(default="All", max_length=40)
+
+
+class AuthLoginRequest(BaseModel):
+    email: str = Field(..., min_length=3, max_length=255)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class ProfileUpdateRequest(BaseModel):
+    fashion_category: str = Field(..., min_length=1, max_length=40)
+
+
+class AuthUserResponse(BaseModel):
+    id: str
+    name: str
+    email: str
+    fashion_category: str
+    token: str
+
+
+class SyncedWardrobeItem(BaseModel):
+    id: str
+    name: str | None = None
+    category: str = "Tops & Kurtas"
+    type: str
+    colour: str
+    pattern: str | None = "Solid"
+    style: str = "Everyday"
+    occasions: list[str] = Field(default_factory=list)
+    image: str = ""
+    isDemo: bool = False
+    createdAt: str | None = ""
+
+
+class UserStatePayload(BaseModel):
+    wardrobe: list[SyncedWardrobeItem] = Field(default_factory=list)
+    saved_looks: list[dict] = Field(default_factory=list)
+    feedback: dict = Field(
+        default_factory=lambda: {"liked": [], "disliked": [], "wornHistory": []}
+    )
+    calendar: list[dict] = Field(default_factory=list)
+    travel_plan: dict | None = None
+
+
 class HealthResponse(BaseModel):
     status: str
     ai_configured: bool
     provider: str
     model: str
+    database: str

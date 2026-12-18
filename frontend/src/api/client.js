@@ -82,3 +82,53 @@ export function generateTravelPlan(payload) {
     body: JSON.stringify(payload),
   });
 }
+
+export function apiRegister({ name, email, password, fashionCategory }) {
+  return request('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name,
+      email,
+      password,
+      fashion_category: fashionCategory,
+    }),
+  });
+}
+
+export function apiLogin({ email, password }) {
+  return request('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function apiUpdateProfile(token, fashionCategory) {
+  return request('/api/auth/profile', {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ fashion_category: fashionCategory }),
+  });
+}
+
+export function apiFetchUserState(token) {
+  return request('/api/state', {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+}
+
+export function apiSaveUserState(token, payload) {
+  return request('/api/state', {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(payload),
+  });
+}

@@ -30,6 +30,9 @@ class Settings:
     rate_limit_window_seconds: int = field(
         default_factory=lambda: int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
     )
+    database_url: str = field(
+        default_factory=lambda: os.getenv("DATABASE_URL", "sqlite:///./vesh.db").strip()
+    )
     max_image_bytes: int = 5 * 1024 * 1024  # 5 MB upload ceiling
 
 

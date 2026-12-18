@@ -288,3 +288,92 @@ def test_travel_plan_endpoint() -> None:
     assert len(data["daily_plan"]) == 3
     assert len(data["packing_item_ids"]) >= 2
     assert data["provider"] == "stub"
+
+
+def test_auth_and_database_state_sync(tmp_path) -> None:
+    db_file = tmp_path / "test_vesh.db"
+    app = create_app(Settings(gemini_api_key="", database_url=f"sqlite:///{db_file}"))
+    client = TestClient(app)
+
+    # Health exposes database backend
+    assert client.get("/health").json()["database"] == "sqlite"
+
+    # Register user with fashion_category
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Priyanka",
+            "email": "priyanka@vesh.app",
+            "password": "secure-password",
+            "fashion_category": "Women's",
+        },
+    )
+    assert reg.status_code == 200
+    token = reg.json()["token"]
+    assert reg.json()["fashion_category"] == "Women's"
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Duplicate email rejected
+    dup = client.post(
+        "/api/auth/register",
+        json={
+            "name": "Priyanka",
+            "email": "priyanka@vesh.app",
+            "password": "other",
+            "fashion_category": "All",
+        },
+    )
+    assert dup.status_code == 409
+
+    # Save wardrobe state to DB
+    save = client.put(
+        "/api/state",
+        headers=headers,
+        json={
+            "wardrobe": [
+                {
+                    "id": "item-1",
+                    "name": "Marigold Kurta",
+                    "category": "Tops & Kurtas",
+                    "type": "Kurta",
+                    "colour": "Gold",
+                    "pattern": "Zari Woven",
+                    "style": "Festive",
+                    "occasions": ["Diwali"],
+                    "image": "",
+                    "isDemo": False,
+                    "createdAt": "2026-12-18T00:00:00Z",
+                }
+            ],
+            "saved_looks": [{"title": "Diwali Edit", "item_ids": ["item-1"]}],
+            "feedback": {"liked": [], "disliked": [], "wornHistory": []},
+            "calendar": [],
+            "travel_plan": None,
+        },
+    )
+    assert save.status_code == 200
+    assert save.json()["wardrobe_count"] == 1
+
+    # Login and reload state from DB
+    login = client.post(
+        "/api/auth/login",
+        json={"email": "priyanka@vesh.app", "password": "secure-password"},
+    )
+    assert login.status_code == 200
+    new_headers = {"Authorization": f"Bearer {login.json()['token']}"}
+
+    loaded = client.get("/api/state", headers=new_headers)
+    assert loaded.status_code == 200
+    body = loaded.json()
+    assert len(body["wardrobe"]) == 1
+    assert body["wardrobe"][0]["id"] == "item-1"
+    assert len(body["saved_looks"]) == 1
+
+    # Update fashion category
+    patch = client.patch(
+        "/api/auth/profile",
+        headers=new_headers,
+        json={"fashion_category": "Unisex"},
+    )
+    assert patch.status_code == 200
+    assert patch.json()["fashion_category"] == "Unisex"

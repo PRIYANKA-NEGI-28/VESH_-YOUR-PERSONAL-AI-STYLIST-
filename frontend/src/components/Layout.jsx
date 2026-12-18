@@ -156,7 +156,7 @@ export default function Layout({
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 text-xs text-muted">
           <p>
             <strong className="font-semibold text-burgundy">VESH</strong> · AI Wardrobe Stylist ·
-            No login required — your wardrobe stays in your browser.
+            Full-stack React, FastAPI, PostgreSQL/SQLite &amp; Gemini Flash.
           </p>
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5">
@@ -173,8 +173,8 @@ export default function Layout({
               />
               {apiHealth?.status === 'ok'
                 ? apiHealth.ai_configured
-                  ? `AI Ready · ${apiHealth.model}`
-                  : 'API Connected · Add GEMINI_API_KEY for live AI'
+                  ? `AI Ready · ${apiHealth.model} · DB: ${apiHealth.database || 'sqlite'}`
+                  : `API Connected · DB: ${apiHealth.database || 'sqlite'} · Add GEMINI_API_KEY`
                 : apiHealth?.status === 'offline'
                 ? 'Backend offline · Start FastAPI on port 8000'
                 : 'Checking backend…'}

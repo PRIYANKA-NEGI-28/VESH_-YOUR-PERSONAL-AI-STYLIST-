@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Layout from './components/Layout';
 import AuthOnboardingModal from './components/AuthOnboardingModal';
@@ -11,7 +11,7 @@ import SavedLooks from './pages/SavedLooks';
 import CaseStudy from './pages/CaseStudy';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { DEMO_WARDROBE } from './data/demoWardrobe';
-import { checkHealth } from './api/client';
+import { checkHealth, apiFetchUserState, apiSaveUserState } from './api/client';
 import {
   deriveUserPreferences,
   computeWardrobeInsights,
@@ -44,6 +44,7 @@ export default function App() {
   const [weatherState, setWeatherState] = useState(() => getCachedWeather());
   const [weatherLoading, setWeatherLoading] = useState(false);
   const [weatherError, setWeatherError] = useState('');
+  const dbHydratedTokenRef = useRef(null);
 
   // Show Sign Up / Personal Style Setup automatically on first visit if not signed in
   useEffect(() => {
@@ -53,6 +54,61 @@ export default function App() {
       setHasSeenWelcome(true);
     }
   }, [currentUser, hasSeenWelcome, setHasSeenWelcome]);
+
+  // Hydrate authenticated user's wardrobe & state from PostgreSQL/SQLite backend
+  useEffect(() => {
+    const token = currentUser?.token;
+    if (!token || dbHydratedTokenRef.current === token) return;
+    let active = true;
+
+    apiFetchUserState(token)
+      .then((remote) => {
+        if (!active) return;
+        dbHydratedTokenRef.current = token;
+        const remoteHasData =
+          (remote.wardrobe && remote.wardrobe.length > 0) ||
+          (remote.saved_looks && remote.saved_looks.length > 0);
+        if (remoteHasData) {
+          setWardrobe(remote.wardrobe || []);
+          setSavedLooks(remote.saved_looks || []);
+          setFeedback(remote.feedback || INITIAL_FEEDBACK);
+          setCalendar(remote.calendar || []);
+          setTravelPlan(remote.travel_plan || null);
+        } else if (wardrobe.length > 0 || savedLooks.length > 0) {
+          // Migrate existing local browser wardrobe into the backend DB on first signup/login
+          apiSaveUserState(token, {
+            wardrobe,
+            saved_looks: savedLooks,
+            feedback,
+            calendar,
+            travel_plan: travelPlan,
+          }).catch(() => {});
+        }
+      })
+      .catch(() => {
+        // Keep localStorage state if backend is temporarily unreachable
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [currentUser?.token]);
+
+  // Debounced auto-sync to PostgreSQL/SQLite whenever signed-in user updates data
+  useEffect(() => {
+    const token = currentUser?.token;
+    if (!token || dbHydratedTokenRef.current !== token) return;
+    const timer = setTimeout(() => {
+      apiSaveUserState(token, {
+        wardrobe,
+        saved_looks: savedLooks,
+        feedback,
+        calendar,
+        travel_plan: travelPlan,
+      }).catch(() => {});
+    }, 900);
+    return () => clearTimeout(timer);
+  }, [currentUser?.token, wardrobe, savedLooks, feedback, calendar, travelPlan]);
 
   useEffect(() => {
     let active = true;
